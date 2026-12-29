@@ -50,6 +50,8 @@ try {
 
   const pasting = async ({ js, until, on, press, shot, fits, go, copy, allow }) => {
   await go(); await fits('home'); await shot('1-home');
+  assert.deepEqual(await js('(()=>{const p=document.querySelector("main").lastElementChild,a=p.querySelector("a");return [p.textContent,a.textContent,a.href,a.getBoundingClientRect().height>=44]})()'), ['Made by Tanmoy Roy', 'Tanmoy Roy', 'https://tanmayroy.vercel.app/', true]);
+  await js('scrollTo(0,9999)'); await shot('1b-home-bottom'); await js('scrollTo(0,0)');
   await copy(scam);
   await press('Paste message or link'); await on('work');
   assert.ok((await js('document.querySelector(".bubble").innerText')).includes('Update KYC now'), 'their message is visible while it is checked'); await shot('2-checking');
@@ -59,13 +61,12 @@ try {
   await js('history.back()'); await on('home');
   await copy('Beta, I reached home. Will call you after dinner.'); await press('Paste message or link'); await on('none'); await fits('none'); await shot('4-none');
   const asks = () => js('[...document.querySelectorAll(".second a")].map(a=>[a.textContent,new URL(a.href).host,new URL(a.href).searchParams.get("q").includes("I reached home"),a.target])');
-  assert.deepEqual(await asks(), [['Ask ChatGPT', 'chatgpt.com', true, '_blank'], ['Ask Claude', 'claude.ai', true, '_blank']]);
+  assert.deepEqual(await asks(), [['Ask ChatGPT', 'chatgpt.com', true, '_blank']]);
   await js('document.querySelector(".second").scrollIntoView({block:"center"})'); await shot('4b-second-opinion');
   await js('addEventListener("click",e=>{if(e.target.closest(".second"))e.preventDefault()})'); // look at the tap without leaving the app or sending anything
-  await press('Ask Claude'); await until('navigator.clipboard.readText().then(s=>s.startsWith("An older person"))');
+  await press('Ask ChatGPT'); await until('navigator.clipboard.readText().then(s=>s.startsWith("An older person"))');
   await js('history.back()'); await on('home'); await press('Paste message or link'); await on('none'); // the copied question goes back to being just the message
   assert.equal(await js('[...document.querySelectorAll(".said")].at(-1).textContent'), 'Beta, I reached home. Will call you after dinner.');
-  assert.equal((await asks())[0][0], 'Ask Claude', 'the one they used last comes first');
   await press('Money, even'); await on('caution'); await press('Check another'); await on('home');
   await copy(' '); await press('Paste message or link'); await on('write'); await shot('5-write');
   await js(`document.querySelector('textarea').value='Hi Mom, my phone is broken, this is my new number. I need 25000 urgently'`); await press('Check this'); await on('caution'); await shot('6-caution'); await press('Back'); await on('home');

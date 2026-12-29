@@ -118,6 +118,8 @@ label{display:grid;gap:.3rem;font-weight:700}
 
 /* the reading pages, and the small link to them */
 .learn{display:block;padding:.75rem 0 .5rem;border-top:1px solid var(--line);text-align:center;color:var(--blue);font-size:1.1rem;font-weight:700}
+.made{margin:auto 0 0;text-align:center;font-size:1.1rem}
+.made a{color:inherit;font-weight:700;display:inline-block;padding:.6rem .25rem}
 .read .logo{color:inherit;text-decoration:none}
 .read .logo img{border-radius:.6rem}
 .read .bubble{display:grid;gap:.75rem;view-transition-name:none}

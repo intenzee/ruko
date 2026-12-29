@@ -36,7 +36,7 @@ People press **Share**, then **Copy link**, and paste the link into Ruko. `api/l
 2. `public/engine.js` looks for scam tactics on the phone. Clear text scams are answered at once.
 3. If the free AI is on, everything else goes to `/api/check` (`api/ai.js`), where an open model (Gemma 4) reads the text or picture. If it is off, used up, slow or offline, the phone answers alone, reading pictures itself with Tesseract.
 4. If nothing is found, the app asks four one-tap questions (money, OTP, link, stranger), because the rules miss many new scams.
-5. Unless it is a clear scam, they can ask the AI app they already use for a second opinion (`public/ask.js`). That opens the app or the website with the question filled in, using whatever login they already have. No keys, and it costs this app nothing. For a picture, the words read from it are sent.
+5. Unless it is a clear scam, they can tap **Ask ChatGPT** for a second opinion (`public/ask.js`). That opens the app or the website with the question filled in, using whatever login they already have. No keys, and it costs this app nothing. For a picture, the words read from it are sent.
 
 The app never says a message is safe.
 
@@ -60,7 +60,7 @@ The first runs are the honest figures: on scams it has not seen, the phone check
 
 ## Limits
 - iPhones do not let web apps appear in the Share list. There, people copy the message or link and press Paste.
-- The `?q=` links that fill in those AI apps are not officially documented and could change. The question is also copied, so it can be pasted. The message is part of the link, so it can stay in the browser's history. Long messages are shortened in the middle.
+- The `?q=` link that fills in ChatGPT is not officially documented and could change. The question is also copied, so it can be pasted. The message is part of the link, so it can stay in the browser's history. Long messages are shortened in the middle.
 - Voice notes and live calls are not checked yet.
 - Each visitor gets about 10 AI checks a minute.
 - Checked messages are not stored by this app, and [Cloudflare does not keep them](https://developers.cloudflare.com/workers-ai/platform/data-usage/) after answering, apart from the limited exceptions listed there.
@@ -68,3 +68,6 @@ The first runs are the honest figures: on scams it has not seen, the phone check
 
 ## Being found on Google
 `scripts/pages.js` holds the words of seven short reading pages (five English, one Hindi, one Bengali) and writes them into `public/` with `robots.txt` and `sitemap.xml`. Run `npm run pages` after changing them; `npm run deploy` does it too. If the address ever changes, change `SITE` there and the address in `public/index.html`. `public/share.png` is the picture shown when the link is shared.
+
+---
+Made by [Tanmoy Roy](https://tanmayroy.vercel.app)

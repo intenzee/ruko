@@ -1,6 +1,6 @@
 import { check, tidy } from './engine.js';
 import { S } from './strings.js';
-import { HELPERS, askLink, question, unwrap } from './ask.js';
+import { askLink, question, unwrap } from './ask.js';
 
 const app = document.getElementById('app');
 const store = {
@@ -73,7 +73,8 @@ function home(note) {
       installed() ? !isIOS && el('div', { class: 'row' }, icon('i-share'), t.shareTip) : row(t.install, 'i-add', install),
       row(t.paid, 'i-rupee', paid, 'alarm'),
       row(t.setup, 'i-family', setup),
-      el('a', { class: 'learn', href: { en: '/scams', hi: '/hi', bn: '/bn' }[lang] }, t.learn)));
+      el('a', { class: 'learn', href: { en: '/scams', hi: '/hi', bn: '/bn' }[lang] }, t.learn)),
+    el('p', { class: 'made', lang: 'en' }, 'Made by ', el('a', { href: 'https://tanmayroy.vercel.app', target: '_blank', rel: 'author noopener' }, 'Tanmoy Roy')));
 }
 async function install() {
   if (!installPrompt) return setup();
@@ -228,12 +229,11 @@ function marked(text, quotes) {
   return out;
 }
 
-// Their own ChatGPT or Claude, with the question filled in. The one they used last comes first.
+// Their own ChatGPT, with the question filled in. The question is copied too, in case it opens empty.
 function second(msg) {
-  const last = store.get('helper'), names = Object.keys(HELPERS).sort((a, b) => (b === last) - (a === last));
-  const tap = (name) => () => { store.set('helper', name); navigator.clipboard?.writeText(question(msg.read, lang, !!msg.pic)).catch(() => {}); };
+  const copy = () => { navigator.clipboard?.writeText(question(msg.read, lang, !!msg.pic)).catch(() => {}); };
   return el('div', { class: 'sheet ask second' }, el('h2', {}, t.second), el('p', { class: 'small' }, t.secondHint),
-    names.map((name) => el('a', { class: 'row', target: '_blank', rel: 'noreferrer', href: askLink(name, msg.read, lang, !!msg.pic), onclick: tap(name) }, icon('i-ask'), t.askHelper.replace('{}', name), icon('i-open'))));
+    el('a', { class: 'row', target: '_blank', rel: 'noreferrer', href: askLink(msg.read, lang, !!msg.pic), onclick: copy }, icon('i-ask'), t.askHelper, icon('i-open')));
 }
 
 function verdict(r, msg, quotes) {
