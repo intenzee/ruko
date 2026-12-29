@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { S } from '../public/strings.js';
 import { check, tidy } from '../public/engine.js';
 import * as sets from './messages.js';
-import { HELPERS, askLink, question, unwrap } from '../public/ask.js';
+import { HELPER, askLink, question, unwrap } from '../public/ask.js';
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 
 const app = readFileSync('public/app.js', 'utf8'), keys = Object.keys(S.en);
@@ -20,12 +20,12 @@ for (const [, k] of app.matchAll(/\bt\.([a-z]\w*)/gi)) assert.ok(k in S.en, `app
 const ids = [...readFileSync('public/engine.js', 'utf8').matchAll(/\bid: '(\w+)'/g)].map((m) => m[1]);
 for (const id of ids) assert.ok(S.en.r[id], `reason ${id} has wording`);
 
-for (const helper of Object.keys(HELPERS)) for (const [lang, text] of [['en', 'Pay & win? 50% #now +91'], ['hi', 'पैसे भेजो '.repeat(700) + 'अंत'], ['bn', 'টাকা দাও'], ['en', '\ud83d broken 🙂']]) {
-  const url = new URL(askLink(helper, text, lang)), q = url.searchParams.get('q');
-  assert.ok(url.href.startsWith(HELPERS[helper]) && url.href.length <= 6100, `${helper} link is short enough: ${url.href.length}`);
+for (const [lang, text] of [['en', 'Pay & win? 50% #now +91'], ['hi', 'पैसे भेजो '.repeat(700) + 'अंत'], ['bn', 'টাকা দাও'], ['en', '\ud83d broken 🙂']]) {
+  const url = new URL(askLink(text, lang)), q = url.searchParams.get('q');
+  assert.ok(url.href.startsWith(HELPER) && url.href.length <= 6100, `link is short enough: ${url.href.length}`);
   assert.ok(q.endsWith(text.slice(-3)), 'the end of the message is kept');
 }
-assert.equal(new URL(askLink('Claude', 'Pay & win? 50% #now +91', 'en')).searchParams.get('q'), question('Pay & win? 50% #now +91', 'en'), 'nothing is lost on the way');
+assert.equal(new URL(askLink('Pay & win? 50% #now +91', 'en')).searchParams.get('q'), question('Pay & win? 50% #now +91', 'en'), 'nothing is lost on the way');
 assert.equal(unwrap(question('hello', 'hi', true)), 'hello');
 
 let withMarks = 0, warned = 0;
