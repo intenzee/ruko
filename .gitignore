@@ -1,0 +1,8 @@
+node_modules
+public/vendor
+.env*
+.vercel
+.wrangler
+.dev.vars*
+.secrets
+.DS_Store

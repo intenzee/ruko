@@ -1,0 +1,13 @@
+{
+  "id": "/", "name": "Ruko: is this a scam?", "short_name": "Ruko", "start_url": "/", "scope": "/", "display": "standalone",
+  "background_color": "#00573a", "theme_color": "#00573a", "description": "Paste or share any message or picture to find out if it looks like a scam.",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "share_target": {
+    "action": "/share", "method": "POST", "enctype": "multipart/form-data",
+    "params": { "title": "title", "text": "text", "url": "url", "files": [{ "name": "file", "accept": ["image/*", ".jpg", ".jpeg", ".png", ".webp"] }] }
+  }
+}

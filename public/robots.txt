@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ruko.ruko-scam-check.workers.dev/sitemap.xml

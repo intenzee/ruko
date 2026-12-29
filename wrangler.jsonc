@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "ruko",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  "build": { "command": "node scripts/pages.js && node scripts/stamp.js" },
+  "assets": { "directory": "./public/", "run_worker_first": ["/api/*", "/share", "/google91e6bb2f288e2b61.html"] },
+  "ai": { "binding": "AI" },
+  // Ten checks a minute for each visitor, so one person cannot use up the day's free checks.
+  "ratelimits": [{ "name": "VISITS", "namespace_id": "1930", "simple": { "limit": 10, "period": 60 } }]
+}

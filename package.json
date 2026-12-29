@@ -1,0 +1,26 @@
+{
+  "name": "ruko-scam-check",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "postinstall": "node scripts/vendor.js",
+    "dev": "node scripts/stamp.js && node server.js",
+    "stamp": "node scripts/stamp.js",
+    "pages": "node scripts/pages.js",
+    "deploy": "wrangler deploy",
+    "test": "node test/run.js && node test/api.mjs && node test/site.mjs",
+    "test:browser": "node test/browser.mjs"
+  },
+  "dependencies": {
+    "@fontsource/hind-siliguri": "^6.0.0",
+    "@fontsource/mukta": "^6.0.0",
+    "@tesseract.js-data/ben": "^1.0.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/hin": "^1.0.0",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}

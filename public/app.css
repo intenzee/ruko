@@ -1,0 +1,135 @@
+@font-face{font-family:Mukta;font-weight:400;src:url(/vendor/fonts/mukta-latin-400.woff2);font-display:swap;unicode-range:U+0-24F,U+2000-206F,U+20B9,U+22EE}
+@font-face{font-family:Mukta;font-weight:700;src:url(/vendor/fonts/mukta-latin-700.woff2);font-display:swap;unicode-range:U+0-24F,U+2000-206F,U+20B9,U+22EE}
+@font-face{font-family:Mukta;font-weight:800;src:url(/vendor/fonts/mukta-latin-800.woff2);font-display:swap;unicode-range:U+0-24F,U+2000-206F,U+20B9,U+22EE}
+@font-face{font-family:Mukta;font-weight:400;src:url(/vendor/fonts/mukta-devanagari-400.woff2);font-display:swap;unicode-range:U+900-97F,U+200C-200D,U+25CC}
+@font-face{font-family:Mukta;font-weight:700;src:url(/vendor/fonts/mukta-devanagari-700.woff2);font-display:swap;unicode-range:U+900-97F,U+200C-200D,U+25CC}
+@font-face{font-family:Mukta;font-weight:800;src:url(/vendor/fonts/mukta-devanagari-800.woff2);font-display:swap;unicode-range:U+900-97F,U+200C-200D,U+25CC}
+@font-face{font-family:HindBn;font-weight:400;src:url(/vendor/fonts/hind-siliguri-bengali-400.woff2);font-display:swap;unicode-range:U+980-9FF,U+964-965,U+200C-200D}
+@font-face{font-family:HindBn;font-weight:700 800;src:url(/vendor/fonts/hind-siliguri-bengali-700.woff2);font-display:swap;unicode-range:U+980-9FF,U+964-965,U+200C-200D}
+
+/* One idea holds every screen together: a white message bubble on a coloured field.
+   The bubble is where you paste, what you watch being checked, and where the suspicious words get marked.
+   The field takes the colour of the matching road sign. */
+:root{--ink:#14201b;--soft:#4d5b55;--line:#d9e0dc;--green:#00573a;--green-deep:#003f2a;--red:#b80f2a;--amber:#f7b500;--blue:#0b4ea2;--mark:#ffd23f;--field:var(--green);--on:#fff;--deep:var(--green-deep);--gap:1.25rem}
+body.danger{--field:var(--red);--deep:#8a0a1e}
+body.caution{--field:var(--amber);--on:var(--ink);--deep:#ffd76a}
+body.none{--field:var(--blue);--deep:#083a7a}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%;color-scheme:light}
+body{background:var(--field);color:var(--on);font:400 1.25rem/1.45 Mukta,HindBn,system-ui,sans-serif;min-height:100dvh;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
+html[lang=bn] body{font-family:HindBn,Mukta,system-ui,sans-serif}
+main{min-height:100dvh;max-width:32rem;margin:auto;padding:max(.75rem,env(safe-area-inset-top)) var(--gap) max(1.25rem,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:var(--gap)}
+h1{font-size:clamp(2rem,9vw,2.6rem);line-height:1.12;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+html:not([lang=en]) h1{line-height:1.28;letter-spacing:0}
+h1:focus{outline:none}
+h2{font-size:1.25rem;line-height:1.3;font-weight:800}
+svg{flex:none}
+.defs{position:absolute}
+.noscript{padding:2rem}
+
+button,.btn{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;text-decoration:none}
+:focus-visible{outline:4px solid var(--on);outline-offset:3px}
+.bubble :focus-visible,.sheet :focus-visible{outline-color:var(--blue)}
+.big{text-decoration:none;display:flex;align-items:center;justify-content:center;gap:.75rem;width:100%;min-height:4rem;padding:.7rem 1.1rem;border-radius:1.1rem;font-weight:700;font-size:1.35rem;line-height:1.25;text-align:center;background:var(--deep);color:var(--on)}
+.big svg{width:1.75rem;height:1.75rem}
+.big.lead{background:#fff;color:var(--ink)}
+.caution .big.lead{background:var(--ink);color:#fff}
+.big:active,.slot:active{transform:scale(.985)}
+
+/* top bar */
+.top{display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:3.25rem}
+.logo{display:flex;align-items:center;gap:.5rem;font-weight:800;font-size:1.6rem;line-height:1}
+.logo svg{width:2.5rem;height:2.5rem}
+.langs{display:flex;background:var(--deep);border-radius:.9rem;padding:.2rem}
+.logo,.langs button{white-space:nowrap}
+.langs button{min-height:2.75rem;padding:0 .7rem;border-radius:.75rem;font-weight:700;font-size:1.05rem}
+.langs [aria-pressed=true]{background:#fff;color:var(--green)}
+.back{display:flex;align-items:center;gap:.35rem;min-height:3rem;padding-right:1rem;font-weight:700}
+.back svg{width:1.75rem;height:1.75rem;margin-left:-.4rem}
+
+/* the bubble */
+.bubble{position:relative;background:#fff;color:var(--ink);border-radius:1.6rem 1.6rem 1.6rem .3rem;padding:1.25rem;text-align:left;view-transition-name:bubble}
+.slot{display:grid;justify-items:center;align-content:center;gap:.25rem;width:100%;min-height:13rem;text-align:center}
+.slot svg{width:4.5rem;height:4.5rem;padding:1.05rem;border-radius:50%;background:var(--green);color:#fff;margin-bottom:.5rem}
+.slot b{font-size:1.7rem;line-height:1.2;font-weight:800}
+.slot span{color:var(--soft);font-size:1.15rem;line-height:1.35}
+.got{display:flex;align-items:center;gap:.45rem;font-weight:700;color:var(--green);margin-bottom:.6rem}
+.got svg{width:1.6rem;height:1.6rem;padding:.2rem;border-radius:50%;background:var(--green);color:#fff;stroke-width:3}
+.said{white-space:pre-wrap;line-height:1.5}
+.shot{display:block;max-width:100%;max-height:44dvh;margin:auto;border-radius:.6rem}
+mark{background:linear-gradient(transparent 16%,var(--mark) 16%,var(--mark) 86%,transparent 86%);color:inherit;font-weight:700;border-radius:.2rem;padding:.05em .1em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+textarea,input:not([type=file]){font:inherit;color:var(--ink);background:#fff;border:2px solid #84918b;border-radius:.8rem;width:100%;padding:.7rem .9rem}
+textarea{display:block;min-height:11rem;resize:none}
+textarea:focus,input:focus{outline:4px solid var(--blue);outline-offset:0;border-color:transparent}
+.note{background:var(--amber);color:var(--ink);padding:.8rem 1rem;border-radius:.9rem;font-weight:700;line-height:1.35}
+
+/* home: everything that is not the main job sits in the sheet */
+.sheet{margin:auto calc(var(--gap)*-1) calc(max(1.25rem,env(safe-area-inset-bottom))*-1);padding:.4rem var(--gap) max(.75rem,env(safe-area-inset-bottom));background:#fff;color:var(--ink);border-radius:1.6rem 1.6rem 0 0}
+.row{display:grid;grid-template-columns:2rem 1fr 1.25rem;align-items:center;gap:.9rem;width:100%;min-height:4rem;padding:.5rem 0;text-align:left;font-weight:700;line-height:1.3}
+.row+.row{border-top:1px solid var(--line)}
+.row svg{width:2rem;height:2rem;color:var(--green)}
+.row.alarm svg:first-child{color:var(--red)}
+.row svg:last-child:not(:first-child){width:1.25rem;height:1.25rem;color:var(--soft)}
+
+.sheet.ask{margin:0;border-radius:1.6rem;padding-block:.25rem;padding-inline:1.25rem}
+.ask .row svg:first-child{color:var(--blue)}
+.row{color:inherit;text-decoration:none}
+.sheet.second{padding-top:1.1rem}
+.second .small{color:var(--soft);line-height:1.4;margin:.2rem 0 .3rem}
+.none .verdict>svg{width:5rem;height:5rem}
+
+/* checking: a marker pen moves down their own message */
+.work .bubble{overflow:hidden}
+.work .said{max-height:42dvh;overflow:hidden;-webkit-mask:linear-gradient(#000 80%,transparent);mask:linear-gradient(#000 80%,transparent)}
+.work .short{-webkit-mask:none;mask:none}
+.pen{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply}
+.pen::before{content:"";position:absolute;inset:0 0 auto;height:3.25rem;background:linear-gradient(transparent,var(--mark));animation:pen 1.5s cubic-bezier(.45,0,.55,1) infinite alternate}
+@keyframes pen{from{top:-3rem}to{top:100%}}
+progress{appearance:none;-webkit-appearance:none;display:block;width:100%;height:.8rem;border:0;border-radius:1rem;overflow:hidden;background:var(--deep)}
+progress::-webkit-progress-bar{background:var(--deep)}
+progress::-webkit-progress-value{background:var(--mark);transition:width .3s}
+progress::-moz-progress-bar{background:var(--mark)}
+.status{display:grid;gap:.6rem;font-weight:700}
+
+/* result */
+.verdict{display:grid;justify-items:center;text-align:center;gap:.75rem}
+.verdict>svg{width:7rem;height:7rem;animation:sign .45s cubic-bezier(.2,1.3,.4,1)}
+.verdict p{font-size:1.35rem;line-height:1.38;text-wrap:balance}
+@keyframes sign{from{transform:scale(.55);opacity:0}}
+.why{list-style:none;padding:0;margin:.35rem 0 0}
+.why li{padding:.6rem 0 .6rem 1.6rem;position:relative;font-weight:700;line-height:1.35}
+.why li::before{content:"";position:absolute;left:0;top:.98rem;width:.8rem;height:.8rem;background:var(--red);clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+.why li+li{border-top:1px solid var(--line)}
+.why+.quote{margin-top:.7rem;padding-top:1rem;border-top:1px solid var(--line)}
+.quote h2{margin-bottom:.35rem}
+.foot{display:grid;gap:.75rem;margin-top:auto}
+
+/* money already sent, and setup */
+.steps{list-style:none;padding:0;counter-reset:n}
+.steps li{counter-increment:n;display:grid;grid-template-columns:2.4rem 1fr;gap:.85rem;padding:.85rem 0;line-height:1.4}
+.steps li+li{border-top:1px solid var(--line)}
+.steps li::before{content:counter(n);width:2.4rem;height:2.4rem;border-radius:50%;background:var(--red);color:#fff;font-weight:800;display:grid;place-items:center;line-height:1}
+.steps a{color:var(--blue);font-weight:700}
+form,.stack{display:grid;gap:1rem}
+label{display:grid;gap:.3rem;font-weight:700}
+.bubble .big{background:var(--green);color:#fff}
+.bad{color:var(--red);font-weight:700}
+.small{font-size:1.1rem;line-height:1.5}
+
+/* the reading pages, and the small link to them */
+.learn{display:block;padding:.75rem 0 .5rem;border-top:1px solid var(--line);text-align:center;color:var(--blue);font-size:1.1rem;font-weight:700}
+.read .logo{color:inherit;text-decoration:none}
+.read .logo img{border-radius:.6rem}
+.read .bubble{display:grid;gap:.75rem;view-transition-name:none}
+.read ul{padding-left:1.3rem;display:grid;gap:.6rem}
+.read nav li{list-style:none;margin-left:-1.3rem}
+.read .bubble a:not(.big){color:var(--blue);font-weight:700;display:inline-block;padding:.35rem 0}
+.read footer{display:grid;gap:.75rem}
+.read footer a{color:inherit}
+
+@media (max-width:359px){:root{--gap:1rem}.logo{font-size:1.3rem;gap:.35rem}.logo svg{width:2rem;height:2rem}.langs button{padding:0 .5rem;font-size:.95rem}}
+@media (max-height:700px){.slot{min-height:10rem}.slot svg{width:3.75rem;height:3.75rem;padding:.85rem}.verdict>svg{width:5.5rem;height:5.5rem}}
+@media (min-width:40rem){.sheet{margin-inline:0;margin-bottom:1rem;border-radius:1.6rem}}
+::view-transition-group(bubble){animation-duration:.32s}
+@media (prefers-reduced-motion:reduce){*,::before,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important}.pen::before{top:0;height:100%;background:none}}
+@media (forced-colors:active){.bubble,.big,.sheet,.langs [aria-pressed=true]{border:2px solid}}
