@@ -46,6 +46,7 @@ for (const [p, [lang, title, about]] of Object.entries(PAGES)) {
   assert.ok(title.length <= 65 && about.length <= 165, `${p}: title ${title.length}, description ${about.length}: too long for Google`);
   for (const [, to] of html.matchAll(/href="\/([\w-]*)"/g)) assert.ok(to === '' || to in PAGES, `${p} links to /${to}`);
   assert.ok(!/<script|noindex/.test(html), p);
+  assert.ok(html.includes('Made by <a href="https://tanmayroy.vercel.app"'), `${p} says who made it`);
 }
 assert.ok(!/noindex/.test(readFileSync('public/index.html', 'utf8') + readFileSync('public/_headers', 'utf8')), 'Google is allowed in');
 JSON.parse(readFileSync('public/index.html', 'utf8').match(/ld\+json">(.*?)<\/script>/)[1]);

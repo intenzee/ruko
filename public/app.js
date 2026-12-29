@@ -73,7 +73,8 @@ function home(note) {
       installed() ? !isIOS && el('div', { class: 'row' }, icon('i-share'), t.shareTip) : row(t.install, 'i-add', install),
       row(t.paid, 'i-rupee', paid, 'alarm'),
       row(t.setup, 'i-family', setup),
-      el('a', { class: 'learn', href: { en: '/scams', hi: '/hi', bn: '/bn' }[lang] }, t.learn)));
+      el('a', { class: 'learn', href: { en: '/scams', hi: '/hi', bn: '/bn' }[lang] }, t.learn)),
+    el('p', { class: 'made', lang: 'en' }, 'Made by ', el('a', { href: 'https://tanmayroy.vercel.app', target: '_blank', rel: 'author noopener' }, 'Tanmay Roy')));
 }
 async function install() {
   if (!installPrompt) return setup();

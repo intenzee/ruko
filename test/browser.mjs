@@ -50,6 +50,8 @@ try {
 
   const pasting = async ({ js, until, on, press, shot, fits, go, copy, allow }) => {
   await go(); await fits('home'); await shot('1-home');
+  assert.deepEqual(await js('(()=>{const p=document.querySelector("main").lastElementChild,a=p.querySelector("a");return [p.textContent,a.textContent,a.href,a.getBoundingClientRect().height>=44]})()'), ['Made by Tanmay Roy', 'Tanmay Roy', 'https://tanmayroy.vercel.app/', true]);
+  await js('scrollTo(0,9999)'); await shot('1b-home-bottom'); await js('scrollTo(0,0)');
   await copy(scam);
   await press('Paste message or link'); await on('work');
   assert.ok((await js('document.querySelector(".bubble").innerText')).includes('Update KYC now'), 'their message is visible while it is checked'); await shot('2-checking');
