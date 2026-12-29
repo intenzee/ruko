@@ -70,4 +70,4 @@ The first runs are the honest figures: on scams it has not seen, the phone check
 `scripts/pages.js` holds the words of seven short reading pages (five English, one Hindi, one Bengali) and writes them into `public/` with `robots.txt` and `sitemap.xml`. Run `npm run pages` after changing them; `npm run deploy` does it too. If the address ever changes, change `SITE` there and the address in `public/index.html`. `public/share.png` is the picture shown when the link is shared.
 
 ---
-Made by [Tanmay Roy](https://tanmayroy.vercel.app)
+Made by [Tanmoy Roy](https://tanmayroy.vercel.app)

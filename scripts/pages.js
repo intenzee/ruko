@@ -78,7 +78,7 @@ ${parts.map(([h, list]) => `<section class="bubble">\n<h2>${e(h)}</h2>\n<ul>\n${
 ${others.map(([p, v]) => `<li><a href="/${p}" lang="${v[0]}" hreflang="${v[0]}">${e(v[3])}</a></li>`).join('\n')}
 </ul>
 </nav>
-<footer class="small"><p>${e(w.from)}: ${sources.map(([n, u]) => `<a href="${u}" lang="en" rel="noopener">${e(n)}</a>`).join(', ')}.</p><p>${e(w.about)}</p><p class="made" lang="en">Made by <a href="https://tanmayroy.vercel.app" rel="author noopener">Tanmay Roy</a></p></footer>
+<footer class="small"><p>${e(w.from)}: ${sources.map(([n, u]) => `<a href="${u}" lang="en" rel="noopener">${e(n)}</a>`).join(', ')}.</p><p>${e(w.about)}</p><p class="made" lang="en">Made by <a href="https://tanmayroy.vercel.app" rel="author noopener">Tanmoy Roy</a></p></footer>
 </main>
 </body>
 </html>

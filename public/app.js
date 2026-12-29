@@ -74,7 +74,7 @@ function home(note) {
       row(t.paid, 'i-rupee', paid, 'alarm'),
       row(t.setup, 'i-family', setup),
       el('a', { class: 'learn', href: { en: '/scams', hi: '/hi', bn: '/bn' }[lang] }, t.learn)),
-    el('p', { class: 'made', lang: 'en' }, 'Made by ', el('a', { href: 'https://tanmayroy.vercel.app', target: '_blank', rel: 'author noopener' }, 'Tanmay Roy')));
+    el('p', { class: 'made', lang: 'en' }, 'Made by ', el('a', { href: 'https://tanmayroy.vercel.app', target: '_blank', rel: 'author noopener' }, 'Tanmoy Roy')));
 }
 async function install() {
   if (!installPrompt) return setup();
