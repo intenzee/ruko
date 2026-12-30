@@ -48,14 +48,31 @@ for (const path of ['reel/AbC_123/?igsh=MWQ1==', 'reels/AbC_123/', 'someone/reel
 assert.equal(await readLink('https://www.instagram.com/reel/gone12345/', { get: web({ 'https://www.instagram.com/reel/gone12345/': () => html('<head><title>Instagram</title></head>') }) }), null, 'a deleted reel');
 for (const [u, yes] of [['https://www.facebook.com/reel/1/', true], ['https://www.facebook.com/x/videos/y/1/', true], ['https://www.facebook.com/share/v/abc12345/', true], ['https://www.facebook.com/watch/?v=1', true], ['https://www.facebook.com/x/posts/1', false], ['https://www.instagram.com/p/abc/', false]]) assert.equal(!!(await readLink(u, { get: web({ [u]: () => html(page('Someone', 'Words')) }) })).video, yes, u);
 
+post = await readLink('https://www.instagram.com/reel/dots12345/', { get: web({ 'https://www.instagram.com/reel/dots12345/': () => html(page('A on Instagram: &quot;x&quot;', '5 likes, 0 comments - a on December 29, 2026: &quot;Blinkit scam 🚨 \n•\n•\n#blinkit #scam&quot;. ')) }) }); assert.equal(post.text, 'Blinkit scam 🚨 \n#blinkit #scam', 'rows of dots are left out');
+
 const { handle } = await import('../api/handler.js'), link = async (more, url = short) => (await handle(new Request('https://x/api/link', { method: 'POST', body: JSON.stringify({ url, lang: 'hi' }) }), more)).json();
 const get = web({ [short]: () => html(page('Smart Money', 'Deposit 21,000 today')) });
 reply = says('danger', 'क'); r = await link({ run: env.AI.run, get }); assert.deepEqual(r, { post: { from: 'Smart Money', text: 'Deposit 21,000 today', video: false }, social: true, ai: { verdict: 'danger', reasons: ['क'] } }); assert.match(sent.input.messages[1].content[0].text, /facebook\.com\nSmart Money\nDeposit 21,000/);
+assert.ok(!sent.input.response_format.json_schema.schema.properties.about, 'only videos are described');
+const reel = 'https://www.instagram.com/reel/AbC_12345/', film = web({ [reel]: () => html(page('A on Instagram: &quot;x&quot;', '5 likes, 0 comments - a on December 29, 2026: &quot;Blinkit scam&quot;. ')) });
+reply = { response: { verdict: 'none', reasons: [], about: 'A man warns about a Blinkit scam.', warns: true } }; r = await link({ run: env.AI.run, get: film }, reel); assert.deepEqual(r.ai, { verdict: 'none', reasons: [], about: 'A man warns about a Blinkit scam.', warns: true }); assert.ok(sent.input.response_format.json_schema.schema.properties.about); assert.match(sent.input.messages[0].content, /This is a video/);
+for (const vouch of ['This safe app pays daily.', 'यह असली है।', 'এটা নিরাপদ।']) assert.equal(readAnswer({ response: { verdict: 'none', reasons: [], about: vouch } }).about, undefined, 'never vouches: ' + vouch);
 assert.equal((await link({ get })).ai, null, 'the post is still read when the AI is off');
 assert.deepEqual(await link({ get: never }), { post: null, social: true, ai: null });
 assert.equal((await call('/api/link', {})).status, 400);
 assert.deepEqual(readAnswer({ response: { verdict: 'caution', reasons: 'x' } }), { verdict: 'caution', reasons: [] });
 assert.deepEqual(readAnswer({ response: '```json\n{"verdict":"danger","reasons":["x"]}\n```' }), { verdict: 'danger', reasons: ['x'] });
+
+// the counter
+const { Tally } = await import('../worker.js'), kept = new Map(), one = new Tally({ storage: { get: async (k) => kept.get(k), put: async (k, v) => { kept.set(k, v); } } });
+const counting = { ...env, TALLY: { idFromName: (x) => x, get: () => ({ fetch: (u, o) => one.fetch(new Request(u, o)) }) } };
+assert.equal((await call('/api/count', null, { method: 'GET' })).status, 503, 'no counter, no number');
+assert.deepEqual((await call('/api/count', null, { method: 'GET', e: counting })).out, { scams: 0 }, 'starts at nothing');
+for (const n of [1, 2]) assert.deepEqual((await call('/api/count', '', { e: counting })).out, { scams: n });
+assert.deepEqual((await call('/api/count', null, { method: 'GET', e: counting })).out, { scams: 2 }); assert.deepEqual([...kept], [['scams', 2]], 'one number is all that is kept');
+for (let i = 0; i < 10; i++) await call('/api/count', '', { ip: 'pusher', e: counting }); assert.equal((await call('/api/count', '', { ip: 'pusher', e: counting })).status, 429, 'nobody can run the number up quickly');
+assert.equal((await worker.fetch(new Request('https://x/api/count', { method: 'POST', headers: { 'sec-fetch-site': 'cross-site' } }), counting)).status, 429, 'other websites cannot add to it'); assert.equal(kept.get('scams'), 12);
+assert.equal((await call('/api/count', '', { method: 'PUT', e: counting })).status, 405);
 
 const proof = await worker.fetch(new Request('https://x/google91e6bb2f288e2b61.html'), env);
 assert.equal(proof.status, 200); assert.equal(await proof.text(), 'google-site-verification: google91e6bb2f288e2b61.html', 'Google can see who owns the site');

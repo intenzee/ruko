@@ -20,6 +20,8 @@ const run = account && token ? async (model, input) => {
 const seen = new Map();
 const allow = async (ip) => { const now = Date.now(), list = (seen.get(ip) || []).filter((t) => now - t < 60_000); list.push(now); if (seen.size > 5000) seen.clear(); seen.set(ip, list); return list.length <= 10; };
 
+let scams = 0; const tally = { get: async () => scams, add: async () => ++scams }; // starts again at zero whenever this program does
+
 const port = Number(process.env.PORT ?? 5190), MAX = 4_000_000;
 const server = createServer(async (req, res) => {
   const stop = (code, text) => { res.statusCode = code; res.end(text); };
@@ -31,7 +33,7 @@ const server = createServer(async (req, res) => {
       const parts = []; let size = 0;
       if (path === '/share') req.resume(); else for await (const c of req) { size += c.length; if (size <= MAX) parts.push(c); }
       if (size > MAX) return stop(413, 'Too big');
-      const r = await handle(new Request('http://x' + path, { method: req.method, headers: { 'content-type': 'application/json' }, body: ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(parts) }), { run, allow, ip: String(req.headers['cf-connecting-ip'] || req.socket.remoteAddress) });
+      const r = await handle(new Request('http://x' + path, { method: req.method, headers: { 'content-type': 'application/json' }, body: ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(parts) }), { run, allow, tally, ip: String(req.headers['cf-connecting-ip'] || req.socket.remoteAddress) });
       r.headers.forEach((v, k) => res.setHeader(k, v));
       if (path === '/share') res.setHeader('connection', 'close');
       return stop(r.status, Buffer.from(await r.arrayBuffer()));

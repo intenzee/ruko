@@ -59,6 +59,7 @@ try {
   const marks = await js('[...document.querySelectorAll("mark")].map(m=>m.textContent)'); assert.ok(marks.length >= 3, 'suspicious words are marked: ' + marks);
   assert.equal(await js('[...document.querySelectorAll(".said")].at(-1).textContent'), scam, 'marking never changes the message');
   await js('history.back()'); await on('home');
+  await until('document.querySelector(".count.on b")?.textContent>0'); assert.match(await js('document.querySelector(".count").innerText'), /Scams caught so far:\s*\d/); await fits('home with the counter'); await shot('1c-home-count');
   await copy('Beta, I reached home. Will call you after dinner.'); await press('Paste message or link'); await on('none'); await fits('none'); await shot('4-none');
   const asks = () => js('[...document.querySelectorAll(".second a")].map(a=>[a.textContent,new URL(a.href).host,new URL(a.href).searchParams.get("q").includes("I reached home"),a.target])');
   assert.deepEqual(await asks(), [['Ask ChatGPT', 'chatgpt.com', true, '_blank']]);
@@ -131,9 +132,16 @@ try {
   await go(); await answer({ post: null, social: false, ai: null }); await put('http://sbi-kyc.xyz/pay'); await until('/caution|danger/.test(document.body.className)');
   for (const l of ['hi', 'bn']) { await size(320, 568); await js(`localStorage.setItem('lang','${l}')`); await go(); await answer({ post: null, social: true, ai: null }); await put(url); await on('caution'); await fits(l + ' closed post'); }
   // A link copied as a web address, with a small picture beside it, the way some iPhone apps do.
-  await js(`localStorage.setItem('lang','en')`); await size(390, 844); await go(); await answer({ post: { from: 'Chiva', text: 'Fun in the kitchen', video: true }, social: true, ai: { verdict: 'none', reasons: [] } });
+  await js(`localStorage.setItem('lang','en')`); await size(390, 844); await go(); await answer({ post: { from: 'Chiva', text: 'Fun in the kitchen', video: true }, social: true, ai: { verdict: 'none', reasons: [], about: 'A woman cooks dinner.' } });
   await js(`Object.defineProperty(navigator.clipboard,'read',{value:async()=>[{types:['image/png','text/uri-list'],getType:async(x)=>new Blob([x==='text/uri-list'?'https://www.instagram.com/reel/Dg0Ev6uIjuI/?igsh=x':'pic'],{type:x})}]})`);
-  await js(`document.querySelector('.slot').click()`); await on('none'); assert.equal(await js('asked[0].url'), 'https://www.instagram.com/reel/Dg0Ev6uIjuI/?igsh=x'); assert.match(await js('document.body.innerText'), /cannot watch the video/, 'never sounds sure about a video nobody watched'); await fits('video'); await shot('16-video');
+  await js(`document.querySelector('.slot').click()`); await on('none'); assert.equal(await js('asked[0].url'), 'https://www.instagram.com/reel/Dg0Ev6uIjuI/?igsh=x'); { const seen = await js('document.body.innerText'); for (const x of ['No warning signs found', 'not the whole video', 'Never send money', 'About this video', 'A woman cooks dinner.']) assert.ok(seen.includes(x), 'video: ' + x); }
+  assert.equal(await js('document.querySelectorAll(".ask").length'), 0, 'one plain answer about a video, and no questions'); await fits('video'); await shot('16-video');
+  const warning = { post: { from: 'Mohit', text: 'Blinkit scam 🚨\n#blinkit #scam', video: true }, social: true };
+  for (const [l, h, about] of [['en', 'This video warns about a scam.', 'A man says people are losing money through a Blinkit scam.'], ['hi', 'यह वीडियो एक धोखे से सावधान करता है।', 'एक आदमी ब्लिंकिट धोखे के बारे में बता रहा है।'], ['bn', 'এই ভিডিওটা একটা প্রতারণা নিয়ে সাবধান করছে।', 'একজন ব্লিঙ্কিট প্রতারণার কথা বলছেন।']]) {
+    await size(l === 'en' ? 390 : 320, l === 'en' ? 844 : 568); await js(`localStorage.setItem('lang','${l}')`); await go(); await answer({ ...warning, ai: { verdict: 'none', reasons: [], about, warns: true } }); await put('https://www.instagram.com/reel/DhiO1zeTE63/?fqnt=x'); await on('none');
+    assert.equal(await js('document.querySelector("h1").innerText'), h); assert.ok((await js('document.body.innerText')).includes(about)); await fits(l + ' warning video'); await shot('17-warning-' + l);
+  }
+  await js(`localStorage.setItem('lang','en')`); await size(390, 844); await go(); await answer({ ...warning, ai: { verdict: 'danger', reasons: ['Wants a fee.'], warns: true } }); await put(url); await on('danger'); assert.match(await js('document.querySelector("h1").innerText'), /Fake/, 'a warning that asks for money is still a scam');
   console.log('browser: pasted links work, open and closed');
   };
 

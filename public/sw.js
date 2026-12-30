@@ -1,6 +1,6 @@
 // Keeps the app working offline, and receives whatever is shared from another app.
 // SHELL and VENDOR are written by scripts/stamp.js from the contents of the files.
-const SHELL = 'shell-2f7ba985bb', VENDOR = 'vendor-9ca8b5cbb0', INBOX = 'inbox';
+const SHELL = 'shell-0cd1abf842', VENDOR = 'vendor-9ca8b5cbb0', INBOX = 'inbox';
 const FILES = ['/', '/app.css', '/app.js', '/engine.js', '/strings.js', '/ask.js', '/manifest.webmanifest', '/icon-192.png',
   '/vendor/fonts/mukta-latin-400.woff2', '/vendor/fonts/mukta-latin-700.woff2', '/vendor/fonts/mukta-latin-800.woff2',
   '/vendor/fonts/mukta-devanagari-400.woff2', '/vendor/fonts/mukta-devanagari-700.woff2', '/vendor/fonts/mukta-devanagari-800.woff2',

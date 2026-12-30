@@ -8,6 +8,9 @@
   "build": { "command": "node scripts/pages.js && node scripts/stamp.js" },
   "assets": { "directory": "./public/", "run_worker_first": ["/api/*", "/share", "/google91e6bb2f288e2b61.html"] },
   "ai": { "binding": "AI" },
+  // The one number behind "Scams caught so far". This kind of storage is part of the free plan.
+  "durable_objects": { "bindings": [{ "name": "TALLY", "class_name": "Tally" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Tally"] }],
   // Ten checks a minute for each visitor, so one person cannot use up the day's free checks.
   "ratelimits": [{ "name": "VISITS", "namespace_id": "1930", "simple": { "limit": 10, "period": 60 } }]
 }
