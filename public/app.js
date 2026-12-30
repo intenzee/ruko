@@ -68,7 +68,7 @@ function home(note) {
     title(t.ask),
     typeof note === 'string' && el('p', { class: 'note', role: 'alert' }, note),
     el('button', { type: 'button', class: 'bubble slot', onclick: paste }, icon('i-paste'), el('b', {}, t.paste), el('span', {}, t.pasteHint)),
-    picker(),
+    picker(), counter(),
     el('div', { class: 'sheet' },
       installed() ? !isIOS && el('div', { class: 'row' }, icon('i-share'), t.shareTip) : row(t.install, 'i-add', install),
       row(t.paid, 'i-rupee', paid, 'alarm'),
@@ -76,6 +76,23 @@ function home(note) {
       el('a', { class: 'learn', href: { en: '/scams', hi: '/hi', bn: '/bn' }[lang] }, t.learn)),
     el('p', { class: 'made', lang: 'en' }, 'Made by ', el('a', { href: 'https://tanmayroy.vercel.app', target: '_blank', rel: 'author noopener' }, 'Tanmoy Roy')));
 }
+
+// How many scams Ruko has caught for everyone. The page sends "one more" and nothing else.
+let scams = 0, looks = 0; const counted = new Set();
+function counter() {
+  looks = 0; count('GET');
+  return el('p', { class: 'count' + (scams ? ' on' : '') }, el('span', { class: 'dot' }), t.count, el('b', {}, scams.toLocaleString('en-IN')));
+}
+async function count(method) {
+  try {
+    const r = await fetch('/api/count', { method, keepalive: true, signal: AbortSignal.timeout(6000) }); if (!r.ok) return;
+    scams = Math.max(scams, (await r.json()).scams || 0);
+  } catch { return; }
+  const p = document.querySelector('.count'); if (!p || !scams) return;
+  p.classList.add('on'); p.querySelector('b').textContent = scams.toLocaleString('en-IN');
+}
+setInterval(() => { if (document.body.className === 'home' && !document.hidden && looks++ < 20) count('GET'); }, 15_000);
+
 async function install() {
   if (!installPrompt) return setup();
   const p = installPrompt; installPrompt = null; await p.prompt();
@@ -190,6 +207,7 @@ async function start(text, blob) {
         msg.post = true; msg.video = page.post.video; msg.shown = msg.read = [page.post.from, page.post.text].filter(Boolean).join('\n');
         local = check(msg.read + '\n' + text); local.empty = false;
         result = page.ai ? merge(page.ai, local) : fromPhone(local);
+        if (msg.video) { msg.about = page.ai?.about; msg.warns = page.ai?.warns; }
         if (msg.video && result.verdict === 'none') result.action = t.aVideo; // the words may be fine while the video is not
       } else if (isPost(link)) { msg.read = ''; msg.closed = true; result = { verdict: 'unread', reasons: [], action: t.aLink }; } // never guess about a post nobody could open
     }
@@ -201,6 +219,8 @@ async function start(text, blob) {
       result = ai ? merge(ai, canvas ? null : local) : fromPhone(local);
     }
   } catch { result = { verdict: 'unread', reasons: [], action: t.aUnread }; }
+  const same = blob ? blob.type + blob.size : text;
+  if (result.verdict === 'danger' && me === run && !counted.has(same)) { counted.add(same); count('POST'); }
   // Long enough to see that it is their message that is being checked.
   await nap(Math.max(0, 1500 - (Date.now() - began)));
   if (me === run) verdict(result, msg, canvas ? [] : local.quotes);
@@ -238,22 +258,23 @@ function second(msg) {
 
 function verdict(r, msg, quotes) {
   const look = r.verdict === 'unread' ? 'caution' : r.verdict, name = store.get('name'), phone = store.get('phone');
-  const alarm = look !== 'none';
+  const alarm = look !== 'none', calm = msg.video && !alarm; // a video with nothing wrong in its words gets one plain answer and no questions
   const said = `${t.shareAsk}\n\nRuko: ${t[r.verdict]} ${r.action}${msg.text ? `\n\n"${msg.text}"` : ''}`;
   const share = { text: said };
   if (msg.blob) { const f = new File([msg.blob], 'message.' + (msg.blob.type.split('/')[1] || 'jpg'), { type: msg.blob.type }); if (navigator.canShare?.({ files: [f] })) share.files = [f]; }
   const family = alarm && phone ? big(`${t.call} ${name || t.family}`, 'i-phone', { href: 'tel:' + phone }, true)
     : navigator.share && big(t.askFamily, 'i-family', { onclick: () => navigator.share(share).catch(() => {}) }, alarm);
   screen(look, topBack(),
-    el('div', { class: 'verdict' }, icon('s-' + look), title(msg.video && !alarm ? t.noneVideo : t[r.verdict]), el('p', {}, r.action)),
+    el('div', { class: 'verdict' }, icon('s-' + look), title(calm && msg.warns ? t.warnVideo : t[r.verdict]), el('p', {}, r.action)),
     msg.closed && picker(true),
     alarm && family,
     // The rules miss many new scams, so when they find nothing the person is asked the questions that matter.
-    !alarm && el('div', { class: 'sheet ask' }, [[t.qMoney, 'i-rupee', 'caution', t.r.askMoney], [t.qCode, 'i-lock', 'danger', t.r.secretCode], [t.qOpen, 'i-open', 'caution', t.opens], [t.qCall, 'i-phone', 'caution', t.r.contactNumber]]
+    !alarm && !calm && el('div', { class: 'sheet ask' }, [[t.qMoney, 'i-rupee', 'caution', t.r.askMoney], [t.qCode, 'i-lock', 'danger', t.r.secretCode], [t.qOpen, 'i-open', 'caution', t.opens], [t.qCall, 'i-phone', 'caution', t.r.contactNumber]]
       .map(([label, pic, v, why]) => row(label, pic, () => verdict({ verdict: v, reasons: [why], action: t['a' + cap(v)] }, msg, [])))),
-    look !== 'danger' && r.verdict !== 'unread' && msg.read && second(msg),
+    look !== 'danger' && !calm && r.verdict !== 'unread' && msg.read && second(msg),
     el('div', { class: 'bubble' },
       r.reasons.length > 0 && [el('h2', {}, t.why), el('ul', { class: 'why' }, r.reasons.map((x) => el('li', {}, x)))],
+      msg.about && [el('h2', {}, t.aboutVideo), el('p', { class: 'about' }, msg.about)],
       el('div', { class: 'quote' }, el('h2', {}, msg.pic ? t.yourPic : msg.post ? t.yourPost : t.yourMsg),
         msg.pic ? el('img', { class: 'shot', src: msg.pic, alt: '' }) : el('p', { class: 'said' }, alarm ? marked(msg.shown, quotes) : msg.shown))),
     el('div', { class: 'foot' }, !alarm && family, alarm && big(t.paid, 'i-rupee', { onclick: paid }), big(t.again, null, { onclick: leave })));
@@ -286,7 +307,7 @@ function setup() {
     el('div', { class: 'bubble stack' }, el('h2', {}, t.setupIntro), el('form', { onsubmit: save, novalidate: true, oninput: () => saved.replaceChildren(t.save) }, el('label', {}, t.yourName, name), el('label', {}, t.yourPhone, phone), bad, saved)),
     el('section', { class: 'stack' }, el('h2', {}, t.install),
       installed() ? el('p', {}, t.installed) : isIOS ? [el('p', {}, t.iosAdd), el('p', { class: 'small' }, t.ios)] : installPrompt ? big(t.install, 'i-add', { onclick: install }, true) : el('p', {}, t.installHint)),
-    el('section', { class: 'stack' }, el('h2', {}, t.privacyTitle), privacy));
+    el('section', { class: 'stack' }, el('h2', {}, t.privacyTitle), privacy, el('p', { class: 'small' }, t.privacyCount)));
 }
 
 // ---------- starting up ----------

@@ -27,7 +27,7 @@ When run locally the AI is off and the rules answer alone, unless `CLOUDFLARE_AC
 People press **Share**, then **Copy link**, and paste the link into Ruko. `api/link.js` opens it under its own name (`RukoLinkCheck`), without a login, and reads the same few preview lines a chat app would show, plus the main picture when the AI is on. It works the same on Android and iPhone.
 
 - Only public posts can be read. Of 12 old public links tried on 29 December 2026, 6 could be read. For the rest Ruko says so and asks for a picture; it never guesses.
-- Long posts are cut short by Facebook after a few lines, and a video is judged by its words and cover picture only. When those look ordinary, Ruko says it cannot watch the video and asks what the video wants.
+- Long posts are cut short by Facebook after a few lines, and a video is judged by its words and cover picture only. Ruko then says in one sentence what the video seems to be about, whether it warns about a scam, and that it has not seen the whole video. On 30 December 2026 the real model judged 16 of 16 made-up and real captions correctly, including two fake "scam alerts" that wanted money or an OTP.
 - These preview lines are not a promised service, so Facebook could stop them.
 - On Cloudflare any public website can be opened. When run locally only the three sites above can, so a link can never reach the home network.
 
@@ -63,6 +63,7 @@ The first runs are the honest figures: on scams it has not seen, the phone check
 - The `?q=` link that fills in ChatGPT is not officially documented and could change. The question is also copied, so it can be pasted. The message is part of the link, so it can stay in the browser's history. Long messages are shortened in the middle.
 - Voice notes and live calls are not checked yet.
 - Each visitor gets about 10 AI checks a minute.
+- **Scams caught so far** goes up by one when a check ends in "Fake!". One number is kept (`Tally` in `worker.js`) and nothing about the message or the person. The same message checked twice in one visit counts once, but two people checking it count as two, so it counts warnings and not different scams. It started at zero on 30 December 2026.
 - Checked messages are not stored by this app, and [Cloudflare does not keep them](https://developers.cloudflare.com/workers-ai/platform/data-usage/) after answering, apart from the limited exceptions listed there.
 - Hindi and Bengali wording needs a read-through by native speakers.
 

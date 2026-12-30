@@ -1,6 +1,7 @@
 // Everything the server does, written once for Cloudflare (worker.js) and for this computer (server.js).
 //   /api/check  a second opinion on a message or picture
 //   /api/link   opens a pasted link, reads the post, and gives a second opinion on it
+//   /api/count  how many scams Ruko has caught: one number, with nothing about the message or the person
 //   /share      only reached when the phone could not catch a share itself
 import { S } from '../public/strings.js';
 import { askModel } from './ai.js';
@@ -19,9 +20,16 @@ async function readBody(request) {
   } catch { return null; }
 }
 
-export async function handle(request, { run, allow = async () => true, ip = '', any = false, get } = {}) {
+export async function handle(request, { run, allow = async () => true, ip = '', any = false, get, tally } = {}) {
   const { pathname } = new URL(request.url);
   if (pathname === '/share') return new Response(null, { status: 303, headers: { ...headers, location: '/?again=1' } });
+  if (pathname === '/api/count') {
+    if (!['GET', 'POST'].includes(request.method)) return json(405, { error: 'get_or_post' });
+    if (!tally) return json(503, { error: 'count_off' });
+    const from = request.headers.get('sec-fetch-site');
+    if (request.method === 'POST' && ((from && from !== 'same-origin') || !(await allow('count ' + ip)))) return json(429, { error: 'not_counted' });
+    try { return json(200, { scams: await (request.method === 'POST' ? tally.add() : tally.get()) }); } catch { return json(503, { error: 'count_off' }); }
+  }
   if (pathname !== '/api/check' && pathname !== '/api/link') return json(404, { error: 'not_found' });
   if (pathname === '/api/check' && request.method === 'GET') return json(200, { ai: !!run }); // the page asks first, so nothing is sent when this is off
   if (request.method !== 'POST') return json(405, { error: 'post_only' });
@@ -39,6 +47,6 @@ export async function handle(request, { run, allow = async () => true, ip = '', 
   const post = await readLink(body.url, { any, get, wantImage: !!run });
   if (!post) return json(200, { post: null, social: isSocial(body.url), ai: null });
   const { from, text, site, image, imageType, video } = post;
-  const ai = await askModel(run, { lang: body.lang, text: `${video ? 'Words under a video, and its cover picture,' : 'Post or page'} on ${site}\n${from}\n${text}`, image, imageType });
+  const ai = await askModel(run, { lang: body.lang, text: `${video ? 'Words under a video, and its cover picture,' : 'Post or page'} on ${site}\n${from}\n${text}`, image, imageType, isVideo: !!video });
   return json(200, { post: { from, text, video: !!video }, social: isSocial(body.url), ai });
 }

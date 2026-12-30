@@ -77,6 +77,7 @@ export async function readLink(raw, { any = false, get = fetch, wantImage = true
     if (social && (LOGIN.test(page.title) || NO_TITLE.test(page.title) && NO_TEXT.test(page.text) || PAGE_ONLY.test(page.text) && /\/(share|posts|permalink|reel|videos|story)/i.test(asked.pathname))) return null;
     if (/(^|\.)instagram\.com$/i.test(url.hostname)) { // 'Name on Instagram: "words"' and '5 likes, 2 comments - name on date: "words"'
       page.title = page.title.replace(/ on Instagram: "[\s\S]*$/, ''); page.text = page.text.replace(/^[^"\n]{0,200}?: "/, '').replace(/"\.?\s*$/, '');
+      page.text = page.text.split('\n').filter((l) => /[\p{L}\p{N}]/u.test(l)).join('\n'); // people put rows of dots between the words and the hashtags
     }
     const title = NO_TITLE.test(page.title) ? '' : page.title.replace(/ \| Facebook$/, ''), text = page.text.slice(0, 3000);
     if (!title && !text) return null;
